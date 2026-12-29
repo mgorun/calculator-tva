@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Calculator TVA</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 24rem; margin: 3rem auto; padding: 0 1rem; color: #1c2733; }
+    label { display: block; margin-top: 1rem; }
+    input, select { width: 100%; box-sizing: border-box; padding: .6rem; margin-top: .3rem; font: inherit; }
+    dl { display: grid; grid-template-columns: 1fr auto; gap: .5rem; margin-top: 1.5rem; }
+    dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
+    .total { font-weight: bold; }
+  </style>
+</head>
+<body>
+  <h1>Calculator TVA</h1>
+  <label>Suma (lei)
+    <input id="suma" type="number" min="0" step="0.01" value="100">
+  </label>
+  <label>Suma introdusă este
+    <select id="mod">
+      <option value="fara">fără TVA</option>
+      <option value="cu">cu TVA inclus</option>
+    </select>
+  </label>
+  <label>Cota de TVA
+    <select id="cota"></select>
+  </label>
+  <dl>
+    <dt>Preț fără TVA</dt><dd id="r-fara"></dd>
+    <dt>TVA</dt><dd id="r-tva"></dd>
+    <dt class="total">Total</dt><dd id="r-total" class="total"></dd>
+  </dl>
+  <script type="module">
+    import { adaugaTva, extrageTva, COTA_STANDARD, COTA_REDUSA } from "./tva.js";
+    const el = (id) => document.getElementById(id);
+    for (const c of [COTA_STANDARD, COTA_REDUSA]) el("cota").add(new Option(c + "%", c));
+    const lei = new Intl.NumberFormat("ro-RO", { style: "currency", currency: "RON" });
+    function calculeaza() {
+      const functie = el("mod").value === "fara" ? adaugaTva : extrageTva;
+      const r = functie(Number(el("suma").value), Number(el("cota").value));
+      for (const k of ["fara", "tva", "total"]) el("r-" + k).textContent = lei.format(r[k]);
+    }
+    for (const id of ["suma", "mod", "cota"]) el(id).addEventListener("input", calculeaza);
+    calculeaza();
+  </script>
+</body>
+</html>
