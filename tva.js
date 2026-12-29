@@ -1,5 +1,5 @@
 // Cotele de TVA din România (procente)
-export const COTA_STANDARD = 21;
+export const COTA_STANDARD = 19;
 export const COTA_REDUSA = 11;
 
 // Rotunjește la 2 zecimale (bani)
